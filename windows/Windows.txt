@@ -1,0 +1,7 @@
+TinyOps Bridge 0.3.0-cli-preview
+
+以普通 Windows 用户安装。需要 Python 3.10+（pip/venv）、完整外层目录及包内源码 ZIP。
+Install.cmd 创建独立用户目录与 SDK 环境，启动两个前台接收端，仅用 list 做自检。
+Start.cmd 复用已装的环境，不迁移旧队列。自检结果见新安装目录的 setup-check.json。
+Ctrl+C 停止接收端；如已启用隧道，先停止隧道，再等手头任务完成。
+运行环境和状态与正式 0.3.0 分开；不要复用原部署的专用隧道 ID 或密钥。

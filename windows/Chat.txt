@@ -1,0 +1,54 @@
+TinyOps Bridge 0.3.0-cli-preview | 普通 ChatGPT 接入（Windows）
+
+入口是 Connect-Chat.cmd。适用于一个人的私有 ChatGPT 插件，依赖有权使用的 OpenAI Secure MCP Tunnel。
+它直接启动本机 TinyOps 的 MCP 服务，不改 Codex 的 MCP 注册，也不需要浏览器组件。
+先用 ChatGPT 网页版验证。手机 App 中能否使用要在该会话里单独测试。
+
+一、电脑准备
+
+在自己的 Windows 账户下使用 Python 3.10+（含 pip、venv）。实际对话需要安装、登录对应模型客户端。
+完整解压本包，保留包内 CLI 源码 ZIP。安装和注册到 Codex 的其他包都不需要重复安装。
+从 https://platform.openai.com/settings/organization/tunnels 打开 Download tunnel-client。
+下载官方标准版 v0.0.23，Intel 或 AMD 64 位用 tunnel-client-v0.0.23-windows-amd64.zip，
+Windows ARM 用 tunnel-client-v0.0.23-windows-arm64.zip。不要解压该 ZIP。
+放在本机 Downloads 目录，或与 Connect-Chat.cmd 放在一起。脚本会核对官方版本的压缩包哈希。
+如果使用其他版本，仅在已独立核对官方发布的完整性和参数后，手动选择本机 tunnel-client.exe。
+
+二、仅本人可用的私有连接
+
+1. 在 Platform 的 Tunnels 找到 TinyOps Bridge。没有时才创建独立隧道并关联自己的 ChatGPT 工作区。
+   请勿用其他项目的隧道，也不要复用旧部署的 ID，也不要让两个进程同时使用同一 ID。
+2. 双击 Connect-Chat.cmd，确认来源和用途后输入 Y。它会校验安装、启动两个接收端并用 list
+   验证本机收发，再检查本机 MCP。首次安装需要联网下载 Python 依赖。保持三个窗口运行。
+3. 从 Platform 复制自己专用的 Tunnel ID，按提示粘贴到连接窗口，回车。输入默认隐藏。
+4. 在 Platform 的 API keys 页面选择本人项目，创建单独的 Restricted 运行密钥。只勾选
+   Tunnels 下的 Read 和 Use，其他权限留空。建议设置有效期。不可使用管理密钥或全权限密钥。
+   仅把密钥粘贴到这台电脑的本地隐藏输入框并回车。不要发给 Chat、Codex 或其他人。
+   此脚本不保存密钥。进程运行时凭据会存在内存中。若需复用，请在本机可信密码管理器里保管。
+   不要在他人可用的机器或共享工作区中运行。该权限并不保证只能使用某一条隧道。
+5. 等待“已观察到客户端成功轮询”。不要把本地就绪当成远程收发成功。
+6. ChatGPT 网页版打开插件，点加号，添加自定义 MCP 服务器。名称可用 TinyOps Bridge，
+   Connection 选择 Tunnel 并指定相同的 ID。若已有预填表单，直接复核。此版没有服务层 OAuth，
+   只在账号及隧道均由本人独享时选 No authentication。不要发布或共享，不要开放公网端口。
+   有多人访问或需要按用户认证时，请停止，不要创建。阅读并确认风险提示后再创建私人插件。
+   如果交给当前 Chat 继续添加，保持客户端运行并告诉 Chat 已观察到轮询，无需发送标识或密钥。
+
+三、在普通 Chat 里验收
+
+在普通 Chat 中选中 TinyOps Bridge。保留写操作确认。交给 Chat 的测试指令如下。
+
+请在本次 Chat 通过 tinyops_status 获取新编号，调用 tinyops_submit 给 codex 发 kind=list，
+用同一通道和编号调用 tinyops_result 等待 10 秒。等待中只查原单。用另一新编号对 claude-cli
+重复一次。只有状态为 done 且分别返回 threads、sessions 数组才通过。只报告状态和数量，
+不展示编号。不要调用模型，不要改用其他传输方式。
+
+查询会向已授权客户端返回本机登记过的会话编号。列表为空可以通过。首次真实对话和续接另行验收。
+配置完成后可在普通 Chat 中说“让 Claude CLI 记住一个随机词，再在同一会话问它这个词是什么”。
+这会调用真实模型并可能消耗额度。CLI 会话与网页对话相互独立。
+
+四、停用和恢复
+
+先按 Ctrl+C 关闭连接窗口，停止新任务进入。等在途任务完成后再分别关闭接收端。
+下次仍用 Connect-Chat.cmd，按提示重新输入运行凭据。Start.cmd 仅启动本机队列。
+如果要撤销访问，请停用个人插件，撤销该专用运行密钥，并在确认无其他用途后移除专用隧道。
+旧队列不自动迁入。任务和回执保存在本机明文数据库中，本机安装和停用说明见 Windows.txt。
