@@ -1,0 +1,9 @@
+*
+!*/
+!*.py
+!README.md
+!animation/llama-manifest.json
+!.gitignore
+work/
+runs/
+__pycache__/
